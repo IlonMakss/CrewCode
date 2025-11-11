@@ -1,0 +1,768 @@
+openapi: 3.0.0
+info:
+  title: CrewCode API
+  version: 1.0.0
+  description: REST API для управления проектом CrewCode
+
+servers:
+  - url: http://192.168.0.14:80
+    description: Основной сервер
+  - url: http://localhost:8080
+    description: Локальный сервер
+
+tags:
+  - name: Users
+    description: Операции с пользователями
+  - name: Project
+    description: Операции с проектами
+  - name: Applications
+    description: Операции с откликами пользователей на проекты
+  - name: Invitations
+    description: Операции с приглашениями владельцев проектов
+  - name: Notifications
+    description: Операции с уведомлениями
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/v1/users:
+    get:
+      summary: Получить список пользователей
+      tags: [Users]
+      responses:
+        '200':
+          description: Список пользователей
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '404':
+          description: Пользователи не найдены
+        '500':
+          description: Внутренняя ошибка сервера
+    post:
+      summary: Создать пользователя
+      tags: [Users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '201':
+          description: Пользователь создан
+          headers:
+            Location:
+              description: URL нового пользователя
+              schema:
+                type: string
+                example: /api/v1/users/123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /api/v1/users/{userID}:
+    parameters:
+      - name: userID
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Получить данные пользователя по id
+      tags: [Users]
+      responses:
+        '200':
+          description: Найденный пользователь
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Пользователь не найден
+        '500':
+          description: Внутренняя ошибка сервера
+    patch:
+      summary: Обновить данные пользователя (частично)
+      tags: [Users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+      responses:
+        '200':
+          description: Обновленный пользователь
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Пользователь не найден
+        '500':
+          description: Внутренняя ошибка сервера
+    delete:
+      summary: Удалить пользователя
+      tags: [Users]
+      responses:
+        '204':
+          description: Пользователь удален
+        '404':
+          description: Пользователь не найден
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /api/v1/users/{userID}/notifications:
+    parameters:
+      - name: userID
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Получить список уведомлений пользователя
+      tags: [Notifications]
+      parameters:
+        - name: unread
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Список уведомлений
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+        '404':
+          description: Уведомления не найдены
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /api/v1/notifications/{notificationID}:
+    parameters:
+      - name: notificationID
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Получить уведомление по ID
+      tags: [Notifications]
+      responses:
+        '200':
+          description: Уведомление найдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+        '404':
+          description: Уведомление не найдено
+        '500':
+          description: Внутренняя ошибка сервера
+    patch:
+      summary: Обновить уведомление (например, пометить как прочитанное)
+      tags: [Notifications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                isRead:
+                  type: boolean
+              required:
+                - isRead
+      responses:
+        '200':
+          description: Обновленное уведомление
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+        '404':
+          description: Уведомление не найдено
+        '500':
+          description: Внутренняя ошибка сервера
+    delete:
+      summary: Удалить уведомление
+      tags: [Notifications]
+      responses:
+        '204':
+          description: Уведомление удалено
+        '404':
+          description: Уведомление не найдено
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /api/v1/users/recommendations:
+    get:
+      summary: Получить список пользователей для рекомендацй с определенным стеком
+      tags: [Users]
+      parameters:
+        - name: requiredStack
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Список пользователей для рекомендаций с определенным стеком
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '404':
+          description: Рекомендованные пользователи с таким стэком не найдены
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /api/v1/projects:
+    get:
+      summary: Получить список проектов
+      tags: [Projects]
+      responses:
+        '200':
+          description: Список проектов
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Project'
+        '404':
+          description: Проекты не найдены
+        '500':
+          description: Внутренняя ошибка сервера
+    post:
+      summary: Создать проект
+      tags: [Projects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Project'
+      responses:
+        '201':
+          description: Проект создан
+          headers:
+            Location:
+              description: URL нового проекта
+              schema:
+                type: string
+                example: /api/v1/projects/123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /api/v1/projects/{projectID}:
+    parameters:
+      - name: projectID
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Получить данные о проекте
+      tags: [Projects]
+      responses:
+        '200':
+          description: Данные о проекте
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '404':
+          description: Проект не найден
+        '500':
+          description: Внутренняя ошибка сервера
+    patch:
+      summary: Обновить данные о проекте (частично)
+      tags: [Projects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectUpdateRequest'
+      responses:
+        '200':
+          description: Обновленный проект
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '404':
+          description: Проект не найден
+        '500':
+          description: Внутренняя ошибка сервера
+    delete:
+      summary: Удалить проект
+      tags: [Projects]
+      responses:
+        '204':
+          description: Проект удален
+        '404':
+          description: Проект не найден
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /api/v1/projects/recommendations:
+    get:
+      summary: Получить список проектов для рекомендаций с определенным стэком
+      tags: [Projects]
+      parameters:
+        - name: requiredStack
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Список проектов для рекомендаций с определенным стэком
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Project'
+        '404':
+          description: Рекомендованные проекты с таким стэком не найдены
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /api/v1/projects/{projectID}/applications:
+    parameters:
+      - name: projectID
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      summary: Откликнуться на проект
+      tags: [Applications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationCreateRequest'
+      responses:
+        '201':
+          description: Отклик создан, уведомление отправлено владельцу проекта
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          description: Некорректные данные
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /api/v1/projects/{projectID}/applications/{applicationID}:
+    parameters:
+      - name: projectID
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: applicationID
+        in: path
+        required: true
+        schema:
+          type: integer
+    patch:
+      summary: Обновить статус отклика (например, принять или отклонить)
+      tags: [Applications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationUpdateRequest'
+      responses:
+        '200':
+          description: Статус отклика обновлен, уведомление отправлено пользователю
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '404':
+          description: Отклик не найден
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /api/v1/projects/{projectID}/invitations:
+    parameters:
+      - name: projectID
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      summary: Пригласить пользователя в проект
+      tags: [Invitations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationCreateRequest'
+      responses:
+        '201':
+          description: Приглашение создано, уведомление отправлено пользователю
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+        '400':
+          description: Некорректные данные
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /api/v1/projects/{projectID}/invitations/{invitationID}:
+    parameters:
+      - name: projectID
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: invitationID
+        in: path
+        required: true
+        schema:
+          type: integer
+    patch:
+      summary: Обновить статус приглашения (принять или отклонить)
+      tags: [Invitations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationUpdateRequest'
+      responses:
+        '200':
+          description: Статус приглашения обновлен, уведомление отправлено владельцу проекта
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+        '404':
+          description: Приглашение не найдено
+        '500':
+          description: Внутренняя ошибка сервера
+
+components:
+  schemas:
+    User:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        userID:
+          type: integer
+          readOnly: true
+          example: 1
+        name:
+          type: string
+          example: Yuri
+        email:
+          type: string 
+          example: example@gmail.com
+        stack:
+          type: array
+          items:
+            type: string
+            example: php
+          example: ["php", "Yii2", "mySQL"]
+
+    UserUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Yuri
+        email:
+          type: string
+          example: example@gmail.com
+        stack:
+          type: array
+          items:
+            type: string
+            example: php
+          example: ["php", "Java", "Spring"]
+
+    Project:
+      type: object
+      required:
+        - name
+        - ownerID
+        - stack
+      properties:
+        projectID:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: CrewCode
+        ownerID:
+          type: integer
+          example: 3
+        stack:
+          type: array
+          items:
+            type: string
+            example: php
+          example: ["php", "Yii2", "mySQL"]
+
+    ProjectUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: CrewCode
+        stack:
+          type: array
+          items:
+            type: string
+            example: php
+          example: ["php", "Java", "Spring"]
+
+    Application:
+      type: object
+      required:
+        - applicationID
+        - projectID
+        - userID
+        - status
+      properties:
+        applicationID:
+          type: integer
+          example: 2001
+        projectID:
+          type: integer
+          example: 1
+        userID:
+          type: integer
+          example: 5
+        status:
+          type: string
+          enum: [pending, accepted, rejected]
+          example: pending
+        createdAt:
+          type: string
+          format: date-time
+          example: "2025-09-15T10:00:00Z"
+
+    ApplicationCreateRequest:
+      type: object
+      required:
+        - userID
+      properties:
+        userID:
+          type: integer
+          example: 5
+
+    ApplicationUpdateRequest:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum: [accepted, rejected]
+          example: accepted
+
+    Invitation:
+      type: object
+      required:
+        - invitationID
+        - projectID
+        - userID
+        - status
+      properties:
+        invitationID:
+          type: integer
+          readOnly: true
+          example: 3001
+        projectID:
+          type: integer
+          example: 1
+        userID:
+          type: integer
+          description: Идентификатор приглашённого пользователя (recipient)
+          example: 42
+        senderID:
+          type: integer
+          description: Идентификатор отправителя (владелец проекта)
+          example: 3
+        status:
+          type: string
+          description: Статус приглашения
+          enum:
+            - pending
+            - accepted
+            - rejected
+            - withdrawn
+          example: pending
+        message:
+          type: string
+          description: Текст сообщения-приглашения
+          example: "Мы хотим пригласить вас в команду над MVP."
+        createdAt:
+          type: string
+          format: date-time
+          example: "2025-09-16T12:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2025-09-16T13:00:00Z"
+
+    InvitationCreateRequest:
+      type: object
+      required:
+        - userID
+      properties:
+        userID:
+          type: integer
+          description: Идентификатор пользователя, которого приглашают
+          example: 42
+        message:
+          type: string
+          description: Сообщение от владельца проекта
+          example: "Hi — we like your profile. Join our team?"
+
+    InvitationUpdateRequest:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - accepted
+            - rejected
+            - withdrawn
+          example: accepted
+        reviewerComment:
+          type: string
+          description: Комментарий владельца или пользователя при обновлении статуса
+          example: "Договорились провести интервью"
+
+    NotificationType:
+      type: string
+      description: Тип уведомления (для удобной фильтрации/обработки)
+      enum:
+        - application_received
+        - application_accepted
+        - application_rejected
+        - invitation_received
+        - invitation_accepted
+        - invitation_rejected
+        - system
+      example: application_received
+
+    Notification:
+      type: object
+      required:
+        - notificationID
+        - senderID
+        - recipientID
+        - type
+        - message
+        - createdAt
+      properties:
+        notificationID:
+          type: integer
+          readOnly: true
+          example: 1001
+        senderID:
+          type: integer
+          description: Кто инициировал событие (userID или system)
+          example: 3
+        recipientID:
+          type: integer
+          description: Получатель уведомления (userID)
+          example: 42
+        type:
+          $ref: '#/components/schemas/NotificationType'
+        message:
+          type: string
+          description: Читабельный текст уведомления
+          example: "User 5 откликнулся на ваш проект 'CrewCode'"
+        data:
+          type: object
+          description: Дополнительные поля, зависящие от типа уведомления
+          properties:
+            projectID:
+              type: integer
+              example: 1
+            applicationID:
+              type: integer
+              example: 2001
+            invitationID:
+              type: integer
+              example: 3001
+        isRead:
+          type: boolean
+          description: Пометка о прочтении
+          example: false
+        createdAt:
+          type: string
+          format: date-time
+          example: "2025-09-16T12:00:00Z"
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          example: invalid_request
+        message:
+          type: string
+          example: "Описание ошибки"
+        details:
+          type: object
+  
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+# Примеры использования (examples):
+# - При создании Invitation (POST /projects/{id}/invitations) сервер создаёт Invitation и Notification
+#   Notification.type = "invitation_received", Notification.data.invitationID = <id>
+# - При обновлении статуса приглашения (PATCH /invitations/{id}/status) сервер отправляет уведомление
+#   владельцу проекта при принятии/отклонении (invitation_accepted/invitation_rejected)
+# - Поля senderID/recipientID используются для контроля доступа: только recipient может принять приглашение.

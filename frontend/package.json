@@ -1,0 +1,14 @@
+{
+  "name": "crewcode-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for CrewCode project",
+  "scripts": {
+    "dev": "serve FrontendSite -l 3000",
+    "build": "echo 'No build process needed for static HTML'",
+    "start": "serve FrontendSite -l 3000"
+  },
+  "dependencies": {
+    "serve": "^14.2.1"
+  },
+  "devDependencies": {}
+}

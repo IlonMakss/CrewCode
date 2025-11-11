@@ -1,0 +1,340 @@
+{
+    "users": {
+        "create": {
+            "request": {
+                "UserId": 1,
+                "name": "Yuri",
+                "stack": [
+                    "php",
+                    "Yii2",
+                    "mySQL"
+                ]
+            },
+            "response": {
+
+                "name": "Yuri",
+                "stack": [
+                    "php",
+                    "Yii2",
+                    "mySQL"
+                ]
+            }
+        },
+        "update": {
+            "request": {
+                "stack": [
+                    "php",
+                    "Java",
+                    "Spring"
+                ]
+            },
+            "response": {
+                "userID": 1,
+                "name": "Yuri",
+                "stack": [
+                    "php",
+                    "Java",
+                    "Spring"
+                ]
+            }
+        },
+        "get": {
+            "response": {
+                "userID": 1,
+                "name": "Yuri",
+                "stack": [
+                    "php",
+                    "Java",
+                    "Spring"
+                ]
+            }
+        },
+        "delete": {
+            "response": null
+        },
+        "data": {
+            "response": [{
+                    "userID": 1,
+                    "name": "Yuri",
+                    "stack": [
+                        "php",
+                        "Java",
+                        "Spring"
+                    ]
+                },
+                {
+                    "userID": 2,
+                    "name": "Anya",
+                    "stack": [
+                        "Java",
+                        "Spring",
+                        "PostgreSQL"
+                    ]
+                }
+            ]
+        },
+        "recommendations": {
+            "request": {
+                "requiredStack": "Java"
+            },
+            "response": [{
+                    "userID": 1,
+                    "name": "Yuri",
+                    "stack": [
+                        "php",
+                        "Java",
+                        "Spring"
+                    ]
+                },
+                {
+                    "userID": 2,
+                    "name": "Anya",
+                    "stack": [
+                        "Java",
+                        "Spring",
+                        "PostgreSQL"
+                    ]
+                }
+            ]
+        }
+    },
+    "projects": {
+        "create": {
+            "request": {
+                "name": "CrewCode",
+                "ownerID": 1,
+                "stack": [
+                    "php",
+                    "Yii2",
+                    "mySQL"
+                ]
+            },
+            "response": {
+                "projectID": 1,
+                "name": "CrewCode",
+                "ownerID": 1,
+                "stack": [
+                    "php",
+                    "Yii2",
+                    "mySQL"
+                ]
+            }
+        },
+        "update": {
+            "request": {
+                "stack": [
+                    "php",
+                    "Java",
+                    "Spring"
+                ]
+            },
+            "response": {
+                "projectID": 1,
+                "name": "CrewCode",
+                "ownerID": 1,
+                "stack": [
+                    "php",
+                    "Java",
+                    "Spring"
+                ]
+            }
+        },
+        "get": {
+            "response": {
+                "projectID": 1,
+                "name": "CrewCode",
+                "ownerID": 1,
+                "stack": [
+                    "php",
+                    "Java",
+                    "Spring"
+                ]
+            }
+        },
+        "delete": {
+            "response": null
+        },
+        "data": {
+            "response": [{
+                    "projectID": 1,
+                    "name": "CrewCode",
+                    "ownerID": 1,
+                    "stack": [
+                        "php",
+                        "Java",
+                        "Spring"
+                    ]
+                },
+                {
+                    "projectID": 2,
+                    "name": "SmartCalendar",
+                    "ownerID": 2,
+                    "stack": [
+                        "Java",
+                        "Spring",
+                        "React"
+                    ]
+                }
+            ]
+        },
+        "recommendations": {
+            "request": {
+                "requiredStack": "Java"
+            },
+            "response": [{
+                    "projectID": 1,
+                    "name": "CrewCode",
+                    "ownerID": 1,
+                    "stack": [
+                        "php",
+                        "Java",
+                        "Spring"
+                    ]
+                },
+                {
+                    "projectID": 2,
+                    "name": "SmartCalendar",
+                    "ownerID": 2,
+                    "stack": [
+                        "Java",
+                        "Spring",
+                        "React"
+                    ]
+                }
+            ]
+        }
+    },
+    "applications": {
+        "create": {
+            "request": {
+                "userID": 2
+            },
+            "response": {
+                "applicationID": 2001,
+                "projectID": 1,
+                "userID": 2,
+                "status": "pending",
+                "createdAt": "2025-09-15T10:00:00Z"
+            }
+        },
+        "update": {
+            "request": {
+                "status": "accepted"
+            },
+            "response": {
+                "applicationID": 2001,
+                "projectID": 1,
+                "userID": 2,
+                "status": "accepted",
+                "createdAt": "2025-09-15T10:00:00Z"
+            }
+        },
+        "get": {
+            "response": {
+                "applicationID": 2001,
+                "projectID": 1,
+                "userID": 2,
+                "status": "accepted",
+                "createdAt": "2025-09-15T10:00:00Z"
+            }
+        },
+        "data": {
+            "response": [{
+                "applicationID": 2001,
+                "projectID": 1,
+                "userID": 2,
+                "status": "accepted",
+                "createdAt": "2025-09-15T10:00:00Z"
+            }]
+        }
+    },
+    "invitations": {
+        "create": {
+            "request": {
+                "userID": 1,
+                "message": "Мы хотим пригласить вас в команду над MVP."
+            },
+            "response": {
+                "invitationID": 3001,
+                "projectID": 2,
+                "userID": 1,
+                "senderID": 2,
+                "status": "pending",
+                "message": "Мы хотим пригласить вас в команду над MVP.",
+                "createdAt": "2025-09-16T12:00:00Z",
+                "updatedAt": "2025-09-16T13:00:00Z"
+            }
+        },
+        "update": {
+            "request": {
+                "status": "accepted",
+                "reviewerComment": "Договорились провести интервью"
+            },
+            "response": {
+                "invitationID": 3001,
+                "projectID": 2,
+                "userID": 1,
+                "senderID": 2,
+                "status": "accepted",
+                "message": "Мы хотим пригласить вас в команду над MVP.",
+                "createdAt": "2025-09-16T12:00:00Z",
+                "updatedAt": "2025-09-16T13:30:00Z"
+            }
+        },
+        "get": {
+            "response": {
+                "invitationID": 3001,
+                "projectID": 2,
+                "userID": 1,
+                "senderID": 2,
+                "status": "accepted",
+                "message": "Мы хотим пригласить вас в команду над MVP.",
+                "createdAt": "2025-09-16T12:00:00Z",
+                "updatedAt": "2025-09-16T13:30:00Z"
+            }
+        },
+        "data": {
+            "response": [{
+                "invitationID": 3001,
+                "projectID": 2,
+                "userID": 1,
+                "senderID": 2,
+                "status": "accepted",
+                "message": "Мы хотим пригласить вас в команду над MVP.",
+                "createdAt": "2025-09-16T12:00:00Z",
+                "updatedAt": "2025-09-16T13:30:00Z"
+            }]
+        }
+    },
+    "notifications": {
+        "data": {
+            "response": [{
+                    "notificationID": 1001,
+                    "senderID": 2,
+                    "recipientID": 1,
+                    "type": "invitation_received",
+                    "message": "User 2 пригласил вас в проект 'SmartCalendar'",
+                    "data": {
+                        "invitationID": 3001,
+                        "projectID": 2
+                    },
+                    "isRead": false,
+                    "createdAt": "2025-09-16T12:00:00Z"
+                },
+                {
+                    "notificationID": 1002,
+                    "senderID": 2,
+                    "recipientID": 1,
+                    "type": "application_received",
+                    "message": "User 2 откликнулся на ваш проект 'CrewCode'",
+                    "data": {
+                        "applicationID": 2001,
+                        "projectID": 1
+                    },
+                    "isRead": false,
+                    "createdAt": "2025-09-15T10:00:00Z"
+                }
+            ]
+        }
+    }
+}

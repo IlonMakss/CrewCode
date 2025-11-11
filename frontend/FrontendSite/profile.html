@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrewCode - Мой профиль</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/profile.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="/index" class="logo">Crew<span>Code</span></a>
+                <nav>
+                    <ul>
+                        <li><a href="/index">Главная</a></li>
+                        <li><a href="/projects">Проекты</a></li>
+                        <li><a href="/developers">Разработчики</a></li>
+                        <li><a href="/index.html#how-it-works">Как это работает</a></li>
+                    </ul>
+                </nav>
+                <div class="header-actions">
+                    <div class="user-menu">
+                        <button class="user-btn" id="userMenuBtn">
+                            <div class="user-avatar" id="headerAvatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <span class="user-name" id="userName">Пользователь</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="profile" class="dropdown-item">
+                                <i class="fas fa-user"></i> Мой профиль
+                            </a>
+                            <a href="admin" class="dropdown-item" id="adminPanelLink" style="display: none;">
+                                <i class="fas fa-crown"></i> Админ панель
+                            </a>
+                            <a href="settings" class="dropdown-item">
+                                <i class="fas fa-cog"></i> Настройки
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item logout-btn" id="logoutBtn">
+                                <i class="fas fa-sign-out-alt"></i> Выйти
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="profile-main">
+        <div class="container">
+            <div class="profile-container">
+
+                <aside class="profile-sidebar">
+                    <div class="profile-card">
+                        <div class="profile-avatar">
+                            <div class="avatar-placeholder" id="profileAvatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <button class="avatar-edit-btn" id="avatarUploadBtn">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/gif,image/webp"
+                                style="display: none;">
+                        </div>
+                        <div class="profile-info">
+                            <h2 id="profileName">Имя Фамилия</h2>
+                            <p class="profile-email" id="profileEmail">email@example.com</p>
+                            <p class="profile-role" id="profileRole">Разработчик</p>
+                        </div>
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <span class="stat-number" id="projectsCount">0</span>
+                                <span class="stat-label">Проектов</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="completedProjects">0</span>
+                                <span class="stat-label">Завершено</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <nav class="profile-nav">
+                        <a href="#info" class="nav-item active" data-tab="info">
+                            <i class="fas fa-user"></i> Основная информация
+                        </a>
+                        <a href="#skills" class="nav-item" data-tab="skills">
+                            <i class="fas fa-code"></i> Навыки и стеки
+                        </a>
+                        <a href="#projects" class="nav-item" data-tab="projects">
+                            <i class="fas fa-briefcase"></i> Мои проекты
+                        </a>
+                        <a href="#portfolio" class="nav-item" data-tab="portfolio">
+                            <i class="fas fa-folder"></i> Портфолио
+                        </a>
+                        <a href="#reviews" class="nav-item" data-tab="reviews">
+                            <i class="fas fa-star"></i> Отзывы
+                        </a>
+                        <a href="#settings" class="nav-item" data-tab="settings">
+                            <i class="fas fa-cog"></i> Настройки
+                        </a>
+                    </nav>
+                </aside>
+
+                <div class="profile-content">
+
+                    <div class="tab-content active" id="info-tab">
+                        <div class="tab-header">
+                            <h3>Основная информация</h3>
+                            <button class="btn btn-secondary edit-btn" id="editInfoBtn">
+                                <i class="fas fa-edit"></i> Редактировать
+                            </button>
+                        </div>
+
+                        <div class="info-grid" id="infoView">
+                            <div class="info-item">
+                                <label>Имя</label>
+                                <p id="infoFirstName">Не указано</p>
+                            </div>
+                            <div class="info-item">
+                                <label>Фамилия</label>
+                                <p id="infoLastName">Не указано</p>
+                            </div>
+                            <div class="info-item">
+                                <label>Email</label>
+                                <p id="infoEmail">Не указано</p>
+                            </div>
+                            <div class="info-item">
+                                <label>Город</label>
+                                <p id="infoCity">Не указан</p>
+                            </div>
+                            <div class="info-item full-width">
+                                <label>О себе</label>
+                                <p id="infoBio">Информация о себе не указана. Расскажите о своем опыте, интересах и
+                                    профессиональных целях.</p>
+                            </div>
+                            <div class="info-item">
+                                <label>GitHub</label>
+                                <p id="infoGitHub">Не указан</p>
+                            </div>
+                        </div>
+
+                        <form class="info-edit-form" id="infoEditForm" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editFirstName">Имя *</label>
+                                    <input type="text" id="editFirstName" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editLastName">Фамилия</label>
+                                    <input type="text" id="editLastName" class="form-control">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editEmail">Email *</label>
+                                <input type="email" id="editEmail" class="form-control" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editCity">Город</label>
+                                <input type="text" id="editCity" class="form-control">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editBio">О себе</label>
+                                <textarea id="editBio" class="form-control" rows="4"
+                                    placeholder="Расскажите о своем опыте, навыках и профессиональных интересах..."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editGitHub">GitHub</label>
+                                <input type="url" id="editGitHub" class="form-control"
+                                    placeholder="https://github.com/username">
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" id="cancelEditBtn">Отмена</button>
+                                <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="tab-content" id="skills-tab">
+                        <div class="tab-header">
+                            <h3>Навыки и технологии</h3>
+                            <button class="btn btn-primary" id="addSkillBtn">
+                                <i class="fas fa-plus"></i> Добавить навык
+                            </button>
+                        </div>
+                        <div class="skills-container">
+                            <div class="skills-category">
+                                <h4>Ваши навыки</h4>
+                                <div class="skills-list" id="skillsList">
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="projects-tab">
+                        <div class="tab-header">
+                            <h3>Мои проекты</h3>
+                            <button class="btn btn-primary" id="addProjectBtn">
+                                <i class="fas fa-plus"></i> Новый проект
+                            </button>
+                        </div>
+                        <div class="projects-grid" id="projectsList">
+                            <div class="project-card">
+                                <div class="project-header">
+                                    <h4>Ваш первый проект</h4>
+                                    <span class="project-status planning">Планирование</span>
+                                </div>
+                                <p class="project-description">Здесь будут отображаться ваши проекты</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="portfolio-tab">
+                        <div class="tab-header">
+                            <h3>Портфолио</h3>
+                        </div>
+                        <p>Ваш портфолио будет отображаться здесь</p>
+                    </div>
+
+                    <div class="tab-content" id="reviews-tab">
+                        <div class="tab-header">
+                            <h3>Отзывы клиентов</h3>
+                        </div>
+                        <p>Отзывы о вашей работе появятся здесь</p>
+                    </div>
+
+                    <div class="tab-content" id="settings-tab">
+                        <div class="tab-header">
+                            <h3>Настройки аккаунта</h3>
+                        </div>
+                        <div class="settings-section">
+                            <h4>Безопасность</h4>
+                            <div class="settings-item">
+                                <div class="settings-info">
+                                    <h5>Смена пароля</h5>
+                                    <p>Обновите ваш пароль для повышения безопасности</p>
+                                </div>
+                                <button class="btn btn-secondary">Изменить пароль</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>CrewCode</h3>
+                    <ul>
+                        <li><a href="/about">О нас</a></li>
+                        <li><a href="/contact">Контакты</a></li>
+                        <li><a href="#">Партнеры</a></li>
+                        <li><a href="#">Вакансии</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Для заказчиков</h3>
+                    <ul>
+                        <li><a href="/how-it-works">Как разместить проект</a></li>
+                        <li><a href="/pricing">Тарифы</a></li>
+                        <li><a href="#">Гарантии</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Для разработчиков</h3>
+                    <ul>
+                        <li><a href="/how-it-works">Как найти проект</a></li>
+                        <li><a href="/profile">Создание профиля</a></li>
+                        <li><a href="#">Портфолио</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Социальные сети</h3>
+                    <ul>
+                        <li><a href="#"><i class="fab fa-vk"></i> ВКонтакте</a></li>
+                        <li><a href="#"><i class="fab fa-telegram"></i> Telegram</a></li>
+                        <li><a href="#"><i class="fab fa-youtube"></i> YouTube</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2025 CrewCode. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="js/profile.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/url-manager.js"></script>
+</body>
+
+</html>

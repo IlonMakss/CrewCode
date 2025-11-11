@@ -1,0 +1,150 @@
+version: '3.8'
+
+services:
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: project-php
+    volumes:
+      - ./php-core:/var/www/html
+      - ./php-core/vendor:/var/www/html/vendor
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/custom.ini
+      - ./frontend/FrontendSite/uploads:/var/www/html/frontend/uploads
+      - ./frontend/FrontendSite:/var/www/html/frontend
+      - /mnt/mydata/CrewCode.ru/frontend/FrontendSite/uploads:/mnt/mydata/CrewCode.ru/frontend/FrontendSite/uploads
+    environment:
+      - MYSQL_HOST=project-mysql
+      - MYSQL_PORT=3306
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - UPLOAD_MAX_FILESIZE=50M
+      - POST_MAX_SIZE=50M
+      - MEMORY_LIMIT=256M
+      - MAX_EXECUTION_TIME=300
+      - MAX_INPUT_TIME=300
+      - MAX_FILE_UPLOADS=20
+      - APP_ENV=${APP_ENV}
+      - APP_DEBUG=${APP_DEBUG}
+    networks:
+      - app-network
+    restart: unless-stopped
+    depends_on:
+      - mysql
+      - redis
+
+  nginx:
+    image: nginx:alpine
+    container_name: project-nginx
+    ports:
+      - "8082:80"
+    volumes:
+      - ./php-core:/var/www/html
+      - ./docker/nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./frontend/FrontendSite/uploads:/var/www/html/public/uploads
+      - ./frontend/FrontendSite/uploads:/var/www/html/frontend/uploads
+      - /mnt/mydata/CrewCode.ru/frontend/FrontendSite/uploads:/mnt/mydata/CrewCode.ru/frontend/FrontendSite/uploads
+    depends_on:
+      - php
+    networks:
+      - app-network
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  frontend:
+    image: nginx:alpine
+    container_name: project-frontend
+    ports:
+      - "8083:80"
+    volumes:
+      - ./frontend/FrontendSite:/usr/share/nginx/html
+      - ./docker/frontend/nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./frontend/FrontendSite/uploads:/usr/share/nginx/html/uploads
+      - /mnt/mydata/CrewCode.ru/frontend/FrontendSite/uploads:/mnt/mydata/CrewCode.ru/frontend/FrontendSite/uploads
+    networks:
+      - app-network
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  mysql:
+    image: mysql:8.0
+    container_name: project-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+    networks:
+      - app-network
+    restart: unless-stopped
+    command: 
+      - --default-authentication-plugin=mysql_native_password
+      - --innodb_buffer_pool_size=256M
+      - --max_allowed_packet=64M
+      - --bind-address=0.0.0.0
+    security_opt:
+      - no-new-privileges:true
+
+  redis:
+    image: redis:alpine
+    container_name: project-redis
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+    restart: unless-stopped
+    command: 
+      - redis-server
+      - --appendonly
+      - yes
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --requirepass
+      - ${REDIS_PASSWORD}
+    security_opt:
+      - no-new-privileges:true
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: project-phpmyadmin
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: project-mysql
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      UPLOAD_LIMIT: 128M
+      PMA_ARBITRARY: 1
+      PMA_MAX_ROWS: 1000
+    depends_on:
+      - mysql
+    networks:
+      - app-network
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  app-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
